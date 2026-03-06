@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#667eea" />
+    <meta name="description" content="Live election vote counting for Nepal 2082 - Real-time results from all constituencies" />
+    
+    <!-- PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Election Nepal" />
+    <meta name="application-name" content="Nepal Election 2082" />
+    <meta name="msapplication-TileColor" content="#667eea" />
+    <meta name="msapplication-tap-highlight" content="no" />
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="72x72" href="/icons/icon-72x72.png" />
+    <link rel="apple-touch-icon" sizes="96x96" href="/icons/icon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="128x128" href="/icons/icon-128x128.png" />
+    <link rel="apple-touch-icon" sizes="144x144" href="/icons/icon-144x144.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192x192.png" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-72x72.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-72x72.png" />
+    <link rel="shortcut icon" href="/icons/icon-192x192.png" />
+    
+    <!-- Maskable Icon -->
+    <link rel="mask-icon" href="/icons/icon.svg" color="#667eea" />
+    
+    <title>Nepal Election 2082 - Live Results</title>
+    
+    <!-- Install Prompt Styles -->
+    <style>
+      .install-prompt {
+        position: fixed;
+        bottom: 80px;
+        left: 16px;
+        right: 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 16px 20px;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        display: none;
+        z-index: 1000;
+        animation: slideUp 0.3s ease-out;
+      }
+      .install-prompt.show {
+        display: block;
+      }
+      .install-prompt-content {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .install-prompt-icon {
+        width: 48px;
+        height: 48px;
+        background: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+      .install-prompt-text {
+        flex: 1;
+      }
+      .install-prompt-title {
+        font-weight: 700;
+        font-size: 1rem;
+        margin-bottom: 2px;
+      }
+      .install-prompt-desc {
+        font-size: 0.8125rem;
+        opacity: 0.9;
+      }
+      .install-prompt-btn {
+        background: white;
+        color: #667eea;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .install-prompt-close {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="install-prompt" class="install-prompt">
+      <div class="install-prompt-content">
+        <div class="install-prompt-icon">🇳🇵</div>
+        <div class="install-prompt-text">
+          <div class="install-prompt-title">Install App</div>
+          <div class="install-prompt-desc">Add to home screen for quick access</div>
+        </div>
+        <button class="install-prompt-btn" id="install-btn">Install</button>
+        <button class="install-prompt-close" id="install-close">✕</button>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+    
+    <!-- PWA Install Script -->
+    <script>
+      let deferredPrompt;
+      const installPrompt = document.getElementById('install-prompt');
+      const installBtn = document.getElementById('install-btn');
+      const installClose = document.getElementById('install-close');
+
+      // Check if already installed
+      if (window.matchMedia('(display-mode: standalone)').matches) {
+        // App is already installed, don't show prompt
+        console.log('App is installed');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installPrompt.classList.add('show');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          console.log(`User response to install prompt: ${outcome}`);
+          deferredPrompt = null;
+          installPrompt.classList.remove('show');
+        }
+      });
+
+      installClose.addEventListener('click', () => {
+        installPrompt.classList.remove('show');
+      });
+
+      // Hide prompt after 10 seconds
+      setTimeout(() => {
+        installPrompt.classList.remove('show');
+      }, 10000);
+
+      // Register Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+              console.log('SW registered:', registration.scope);
+            })
+            .catch((error) => {
+              console.log('SW registration failed:', error);
+            });
+        });
+      }
+
+      // Handle iOS install prompt
+      function isIOS() {
+        return /iphone|ipad|ipod/i.test(navigator.userAgent);
+      }
+
+      function isInStandaloneMode() {
+        return ('standalone' in window.navigator) && (window.navigator.standalone);
+      }
+
+      if (isIOS() && !isInStandaloneMode()) {
+        // Show iOS specific instructions
+        installPrompt.querySelector('.install-prompt-desc').textContent = 
+          'Tap ⋯ then "Add to Home Screen"';
+        installBtn.textContent = 'Got it';
+        installBtn.onclick = () => installPrompt.classList.remove('show');
+        installPrompt.classList.add('show');
+      }
+    </script>
+  </body>
+</html>
